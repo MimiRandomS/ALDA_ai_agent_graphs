@@ -1,0 +1,22 @@
+{
+  "title": "Number of Connected Components",
+  "description": "Given an undirected graph with N nodes and M edges, count the number of connected components.\n\nInput format:\nFirst line: N M\nNext M lines: u v (undirected edge)\n\nOutput: Single integer — number of connected components.",
+  "test_cases": [
+    {
+      "input": "5 3\n1 2\n2 3\n4 5",
+      "expected_output": "2"
+    },
+    {
+      "input": "4 0",
+      "expected_output": "4"
+    },
+    {
+      "input": "6 6\n1 2\n2 3\n3 1\n4 5\n5 6\n6 4",
+      "expected_output": "2"
+    },
+    {
+      "input": "3 3\n1 2\n2 3\n1 3",
+      "expected_output": "1"
+    }
+  ]
+}

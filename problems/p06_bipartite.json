@@ -1,0 +1,22 @@
+{
+  "title": "Bipartite Graph Check",
+  "description": "Given an undirected graph with N nodes and M edges, determine if the graph is bipartite. A graph is bipartite if its nodes can be split into two groups such that every edge connects a node in one group to a node in the other group. Print YES if bipartite, NO otherwise.\n\nInput format:\nFirst line: N M\nNext M lines: u v (undirected edge)\n\nOutput: YES or NO.",
+  "test_cases": [
+    {
+      "input": "4 4\n1 2\n2 3\n3 4\n4 1",
+      "expected_output": "YES"
+    },
+    {
+      "input": "3 3\n1 2\n2 3\n3 1",
+      "expected_output": "NO"
+    },
+    {
+      "input": "6 6\n1 2\n1 4\n2 3\n3 4\n4 5\n5 6",
+      "expected_output": "YES"
+    },
+    {
+      "input": "5 5\n1 2\n2 3\n3 1\n3 4\n4 5",
+      "expected_output": "NO"
+    }
+  ]
+}

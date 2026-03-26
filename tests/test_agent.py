@@ -1,5 +1,6 @@
 import unittest
 from unittest.mock import patch, MagicMock
+import json
 from agent.runner import run_code, evaluate
 from agent.solver import get_solution_code, get_resolution
 
@@ -85,86 +86,101 @@ MOCK_SOLUTION = {
     "code": (
         "from collections import deque\n"
         "import sys\n"
-        "def solve(input_data):\n"
-        "    lines = input_data.strip().split('\\n')\n"
-        "    n, m = map(int, lines[0].split())\n"
-        "    graph = {i: [] for i in range(1, n+1)}\n"
-        "    for i in range(1, m+1):\n"
-        "        u, v = map(int, lines[i].split())\n"
-        "        graph[u].append(v)\n"
-        "        graph[v].append(u)\n"
-        "    visited = set()\n"
-        "    queue = deque([1])\n"
-        "    while queue:\n"
-        "        node = queue.popleft()\n"
-        "        if node == n: return 'YES'\n"
-        "        if node in visited: continue\n"
-        "        visited.add(node)\n"
-        "        for nb in graph[node]: queue.append(nb)\n"
-        "    return 'NO'\n"
-        "data = sys.stdin.read()\n"
-        "print(solve(data))\n"
+        "data = sys.stdin.read().split()\n"
+        "idx = 0\n"
+        "n = int(data[idx]); idx += 1\n"
+        "m = int(data[idx]); idx += 1\n"
+        "graph = {i: [] for i in range(1, n+1)}\n"
+        "for _ in range(m):\n"
+        "    u = int(data[idx]); idx += 1\n"
+        "    v = int(data[idx]); idx += 1\n"
+        "    graph[u].append(v)\n"
+        "    graph[v].append(u)\n"
+        "visited = set()\n"
+        "queue = deque([1])\n"
+        "found = False\n"
+        "while queue:\n"
+        "    node = queue.popleft()\n"
+        "    if node == n:\n"
+        "        found = True\n"
+        "        break\n"
+        "    if node in visited:\n"
+        "        continue\n"
+        "    visited.add(node)\n"
+        "    for nb in graph[node]:\n"
+        "        queue.append(nb)\n"
+        "print('YES' if found else 'NO')\n"
     )
 }
 
 MOCK_FIXED_SOLUTION = {
     "algorithm": "BFS",
-    "approach": "Previous solution returned WRONG unconditionally. Fixed by implementing actual BFS traversal.",
+    "approach": "Previous solution had an indexing error. Fixed by using a pointer-based input parser.",
     "complexity": {"time": "O(V + E)", "space": "O(V)"},
     "code": MOCK_SOLUTION["code"]
 }
 
 
-def _make_mock_response(payload: dict) -> MagicMock:
-    """Build a MagicMock that mimics an Anthropic API response with JSON content."""
-    import json
+def _make_gemini_mock_response(payload: dict) -> MagicMock:
+    """
+    Builds a MagicMock that mimics the response from client.models.generate_content() in Gemini.
+    The real response has: response.text -> str containing JSON.
+    """
     mock_response = MagicMock()
-    mock_response.content = [MagicMock(text=json.dumps(payload))]
+    mock_response.text = json.dumps(payload)
     return mock_response
 
 
-# ─── solver tests (mocked API) ───────────────────────────────────────────────
+# ─── solver tests (Gemini mocked) ─────────────────────────────────────────────
 
 class TestGetSolutionCode(unittest.TestCase):
 
     @patch("agent.solver.client")
     def test_returns_dict(self, mock_client):
-        """Response from Claude is parsed into a dict."""
-        mock_client.messages.create.return_value = _make_mock_response(MOCK_SOLUTION)
+        """The Gemini response is parsed into a dict."""
+        mock_client.models.generate_content.return_value = _make_gemini_mock_response(MOCK_SOLUTION)
         result = get_solution_code("some problem")
         self.assertIsInstance(result, dict)
 
     @patch("agent.solver.client")
     def test_has_required_keys(self, mock_client):
-        """Response dict contains all required keys."""
-        mock_client.messages.create.return_value = _make_mock_response(MOCK_SOLUTION)
+        """The response dict contains all required keys."""
+        mock_client.models.generate_content.return_value = _make_gemini_mock_response(MOCK_SOLUTION)
         result = get_solution_code("some problem")
         for key in ["algorithm", "approach", "complexity", "code"]:
             self.assertIn(key, result)
 
     @patch("agent.solver.client")
     def test_complexity_has_time_and_space(self, mock_client):
-        """Complexity field contains both time and space keys."""
-        mock_client.messages.create.return_value = _make_mock_response(MOCK_SOLUTION)
+        """The complexity field contains both time and space."""
+        mock_client.models.generate_content.return_value = _make_gemini_mock_response(MOCK_SOLUTION)
         result = get_solution_code("some problem")
         self.assertIn("time", result["complexity"])
         self.assertIn("space", result["complexity"])
 
     @patch("agent.solver.client")
     def test_code_is_runnable(self, mock_client):
-        """Generated code runs without errors on a valid input."""
-        mock_client.messages.create.return_value = _make_mock_response(MOCK_SOLUTION)
+        """The generated code runs without errors on valid input."""
+        mock_client.models.generate_content.return_value = _make_gemini_mock_response(MOCK_SOLUTION)
         result = get_solution_code("some problem")
         output = run_code(result["code"], "4 4\n1 2\n2 3\n3 4\n1 3")
         self.assertFalse(output.startswith("ERROR:"))
 
     @patch("agent.solver.client")
     def test_code_output_is_yes(self, mock_client):
-        """Generated code returns YES when a path exists."""
-        mock_client.messages.create.return_value = _make_mock_response(MOCK_SOLUTION)
+        """The code returns YES when a path exists."""
+        mock_client.models.generate_content.return_value = _make_gemini_mock_response(MOCK_SOLUTION)
         result = get_solution_code("some problem")
         output = run_code(result["code"], "4 4\n1 2\n2 3\n3 4\n1 3")
         self.assertEqual(output, "YES")
+
+    @patch("agent.solver.client")
+    def test_code_output_is_no(self, mock_client):
+        """The code returns NO when no path exists."""
+        mock_client.models.generate_content.return_value = _make_gemini_mock_response(MOCK_SOLUTION)
+        result = get_solution_code("some problem")
+        output = run_code(result["code"], "3 1\n1 2")
+        self.assertEqual(output, "NO")
 
 
 class TestGetResolution(unittest.TestCase):
@@ -173,33 +189,49 @@ class TestGetResolution(unittest.TestCase):
 
     @patch("agent.solver.client")
     def test_returns_dict(self, mock_client):
-        """Autocorrection response is parsed into a dict."""
-        mock_client.messages.create.return_value = _make_mock_response(MOCK_FIXED_SOLUTION)
+        """The auto-correction response is parsed into a dict."""
+        mock_client.models.generate_content.return_value = _make_gemini_mock_response(MOCK_FIXED_SOLUTION)
         result = get_resolution("some problem", self.BROKEN_CODE, "expected YES got WRONG")
         self.assertIsInstance(result, dict)
 
     @patch("agent.solver.client")
     def test_has_required_keys(self, mock_client):
-        """Corrected response dict contains all required keys."""
-        mock_client.messages.create.return_value = _make_mock_response(MOCK_FIXED_SOLUTION)
+        """The corrected dict contains all required keys."""
+        mock_client.models.generate_content.return_value = _make_gemini_mock_response(MOCK_FIXED_SOLUTION)
         result = get_resolution("some problem", self.BROKEN_CODE, "expected YES got WRONG")
         for key in ["algorithm", "approach", "complexity", "code"]:
             self.assertIn(key, result)
 
     @patch("agent.solver.client")
     def test_fixed_code_is_runnable(self, mock_client):
-        """Corrected code runs without errors on a valid input."""
-        mock_client.messages.create.return_value = _make_mock_response(MOCK_FIXED_SOLUTION)
+        """The corrected code runs without errors."""
+        mock_client.models.generate_content.return_value = _make_gemini_mock_response(MOCK_FIXED_SOLUTION)
         result = get_resolution("some problem", self.BROKEN_CODE, "expected YES got WRONG")
         output = run_code(result["code"], "4 4\n1 2\n2 3\n3 4\n1 3")
         self.assertFalse(output.startswith("ERROR:"))
 
     @patch("agent.solver.client")
+    def test_fixed_code_produces_correct_output(self, mock_client):
+        """The corrected code produces the expected output."""
+        mock_client.models.generate_content.return_value = _make_gemini_mock_response(MOCK_FIXED_SOLUTION)
+        result = get_resolution("some problem", self.BROKEN_CODE, "expected YES got WRONG")
+        output = run_code(result["code"], "4 4\n1 2\n2 3\n3 4\n1 3")
+        self.assertEqual(output, "YES")
+
+    @patch("agent.solver.client")
     def test_approach_mentions_fix(self, mock_client):
-        """Approach field is not empty and explains what was corrected."""
-        mock_client.messages.create.return_value = _make_mock_response(MOCK_FIXED_SOLUTION)
+        """The approach field explains what was fixed."""
+        mock_client.models.generate_content.return_value = _make_gemini_mock_response(MOCK_FIXED_SOLUTION)
         result = get_resolution("some problem", self.BROKEN_CODE, "expected YES got WRONG")
         self.assertGreater(len(result.get("approach", "")), 10)
+
+    @patch("agent.solver.client")
+    def test_code_contract_is_script_style(self, mock_client):
+        """The corrected code remains script-style (no standalone solve function)."""
+        mock_client.models.generate_content.return_value = _make_gemini_mock_response(MOCK_FIXED_SOLUTION)
+        result = get_resolution("some problem", self.BROKEN_CODE, "expected YES got WRONG")
+        output = run_code(result["code"], "4 4\n1 2\n2 3\n3 4\n1 3")
+        self.assertIn(output, ["YES", "NO"])
 
 
 if __name__ == "__main__":

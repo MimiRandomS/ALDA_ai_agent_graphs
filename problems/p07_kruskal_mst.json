@@ -1,0 +1,22 @@
+{
+  "title": "Minimum Spanning Tree Cost (Kruskal)",
+  "description": "Given a connected undirected weighted graph with N nodes and M edges, find the total weight of its Minimum Spanning Tree (MST) using Kruskal's algorithm.\n\nInput format:\nFirst line: N M\nNext M lines: u v w (undirected edge between u and v with weight w)\n\nOutput: Single integer — total weight of the MST.",
+  "test_cases": [
+    {
+      "input": "4 5\n1 2 1\n1 3 4\n2 3 2\n2 4 6\n3 4 3",
+      "expected_output": "6"
+    },
+    {
+      "input": "3 3\n1 2 5\n2 3 3\n1 3 10",
+      "expected_output": "8"
+    },
+    {
+      "input": "5 7\n1 2 2\n1 3 3\n2 3 1\n2 4 4\n3 4 5\n3 5 6\n4 5 7",
+      "expected_output": "13"
+    },
+    {
+      "input": "2 1\n1 2 100",
+      "expected_output": "100"
+    }
+  ]
+}

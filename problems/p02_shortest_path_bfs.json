@@ -1,0 +1,22 @@
+{
+  "title": "Shortest Path in Unweighted Graph",
+  "description": "Given an undirected unweighted graph with N nodes and M edges, find the shortest path (in number of edges) between node 1 and node N. Print the distance, or -1 if no path exists.\n\nInput format:\nFirst line: N M (number of nodes and edges)\nNext M lines: u v (edge between u and v)\n\nOutput: Single integer — shortest distance from 1 to N, or -1.",
+  "test_cases": [
+    {
+      "input": "5 5\n1 2\n2 3\n3 5\n1 4\n4 5",
+      "expected_output": "2"
+    },
+    {
+      "input": "4 2\n1 2\n3 4",
+      "expected_output": "-1"
+    },
+    {
+      "input": "2 1\n1 2",
+      "expected_output": "1"
+    },
+    {
+      "input": "6 7\n1 2\n1 3\n2 4\n3 4\n4 5\n5 6\n3 6",
+      "expected_output": "3"
+    }
+  ]
+}

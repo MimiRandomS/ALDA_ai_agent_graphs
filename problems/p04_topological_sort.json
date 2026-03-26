@@ -1,0 +1,22 @@
+{
+  "title": "Topological Sort Feasibility",
+  "description": "Given a directed graph with N nodes and M edges, determine if a topological ordering exists (i.e., the graph is a DAG — Directed Acyclic Graph). Print YES if a valid topological order exists, NO otherwise.\n\nInput format:\nFirst line: N M\nNext M lines: u v (directed edge from u to v)\n\nOutput: YES or NO.",
+  "test_cases": [
+    {
+      "input": "4 4\n1 2\n1 3\n2 4\n3 4",
+      "expected_output": "YES"
+    },
+    {
+      "input": "3 3\n1 2\n2 3\n3 1",
+      "expected_output": "NO"
+    },
+    {
+      "input": "5 4\n1 2\n2 3\n3 4\n4 5",
+      "expected_output": "YES"
+    },
+    {
+      "input": "4 5\n1 2\n2 3\n3 4\n4 2\n1 3",
+      "expected_output": "NO"
+    }
+  ]
+}
