@@ -28,7 +28,6 @@ def run_problem(problem: dict) -> None:
     Execute the complete workflow for a problem:
     Generate a solution, run test cases, and if it fails, attempt to self-correct once.
     :param problem: dict with keys: title, description, test_cases
-
     """
     problem_text = format_problem_text(problem)
 
