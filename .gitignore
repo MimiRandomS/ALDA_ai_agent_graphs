@@ -17,7 +17,4 @@ venv/
 # Jupyter
 .ipynb_checkpoints/
 
-# Results
-results/*.png
-results/*.csv
-!results/.gitkeep
+.env
