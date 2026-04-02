@@ -10,6 +10,13 @@ client = genai.Client(api_key=api_key)
 
 model_gemini = "gemini-2.5-flash"
 
+_FALLBACK_RESPONSE = {
+    "algorithm": "UNKNOWN",
+    "approach": "Gemini response was truncated or malformed. Manual review needed.",
+    "complexity": {"time": "?", "space": "?"},
+    "code": "print('ERROR: could not parse LLM response')"
+}
+
 
 def _call_gemini(prompt: str) -> dict:
     """
@@ -23,13 +30,23 @@ def _call_gemini(prompt: str) -> dict:
     )
     text = response.text
 
+    # Attempt 1: direct JSON parse
     try:
         return json.loads(text)
     except json.JSONDecodeError:
-        json_match = re.search(r"\{.*\}", text, re.DOTALL)
-        if json_match:
+        pass
+
+    # Attempt 2: extract JSON block from text
+    json_match = re.search(r"\{.*\}", text, re.DOTALL)
+    if json_match:
+        try:
             return json.loads(json_match.group())
-        raise ValueError(f"No valid JSON in response: {text}")
+        except json.JSONDecodeError:
+            pass
+
+    # Attempt 3: graceful fallback — never crash the pipeline
+    print(f"⚠️  Warning: could not parse Gemini response. Raw output:\n{text[:300]}...\n")
+    return _FALLBACK_RESPONSE
 
 
 def get_solution_code(problem_text: str) -> dict:
@@ -83,9 +100,13 @@ def get_resolution(problem_text: str, failed_code: str, error: str) -> dict:
     - "algorithm": name of the algorithm used (e.g. "BFS", "Dijkstra", "DFS")
     - "approach": 2-3 sentences explaining what was wrong and how you fixed it
     - "complexity": object with "time" and "space" in Big-O notation
-    - "code": corrected Python solution as a string. The code must define a
-              function solve(input_data: str) -> str that receives the problem
-              input as a plain string and returns the expected output as a string.
+    - "code": complete Python solution as a string. The code MUST follow this exact structure:
+              1. Import only standard libraries (sys, collections, etc.)
+              2. Read ALL input at once using: data = sys.stdin.read().split()
+              3. Parse the input from the data list using an index pointer
+              4. Print the result using print()
+              5. Do NOT define any function called solve() or main()
+              6. The code must run as a standalone script from top to bottom
 
     Problem:
     {problem_text}
@@ -97,4 +118,3 @@ def get_resolution(problem_text: str, failed_code: str, error: str) -> dict:
     {error}
     """
     return _call_gemini(prompt)
-

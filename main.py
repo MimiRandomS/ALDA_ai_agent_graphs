@@ -16,7 +16,7 @@ def load_problem(path: str) -> dict:
 
 def format_problem_text(problem: dict) -> str:
     """
-    Format the problem as plain text to send to Claude.
+    Format the problem as plain text to send to Gemini.
     :param problem: dict loaded from the JSON
     :return: string with title and description
     """
@@ -34,6 +34,11 @@ def run_problem(problem: dict) -> None:
     print(f"🧠 Solving: {problem['title']}\n")
 
     solution = get_solution_code(problem_text)
+
+    if solution.get("algorithm") == "UNKNOWN":
+        print("❌ Initial solution failed: LLM response was malformed. Skipping problem.\n")
+        print("=" * 50 + "\n")
+        return
 
     print(f"📌 Algorithm : {solution.get('algorithm', 'N/A')}")
     print(f"📖 Approach  : {solution.get('approach', 'N/A')}")
@@ -65,11 +70,15 @@ def run_problem(problem: dict) -> None:
 
         fixed = get_resolution(problem_text, code, error_summary)
 
+        if fixed.get("algorithm") == "UNKNOWN":
+            print("❌ Autocorrection failed: LLM response was malformed. Manual review needed.\n")
+            print("=" * 50 + "\n")
+            return
+
         print(f"📌 Fixed Algorithm : {fixed.get('algorithm', 'N/A')}")
         print(f"📖 Fixed Approach  : {fixed.get('approach', 'N/A')}\n")
 
         fixed_code = fixed.get("code", "")
-
         print("💻 Fixed Code:\n")
         print(fixed_code)
         print()

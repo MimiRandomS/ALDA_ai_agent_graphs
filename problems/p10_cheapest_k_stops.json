@@ -1,0 +1,22 @@
+{
+  "title": "Cheapest Flight Within K Stops",
+  "description": "Given a directed weighted graph with N nodes and M edges representing flights, find the cheapest path from node 1 to node N using at most K stops (i.e., at most K+1 edges). If no such path exists, print -1.\n\nNote: A stop is an intermediate node. A direct flight from 1 to N uses 0 stops.\n\nInput format:\nFirst line: N M K\nNext M lines: u v w (directed flight from u to v with cost w)\n\nOutput: Single integer — minimum cost, or -1 if unreachable within K stops.",
+  "test_cases": [
+    {
+      "input": "4 5 1\n1 2 100\n1 3 600\n2 3 100\n2 4 500\n3 4 200",
+      "expected_output": "700"
+    },
+    {
+      "input": "3 3 1\n1 2 100\n2 3 100\n1 3 500",
+      "expected_output": "200"
+    },
+    {
+      "input": "3 3 0\n1 2 100\n2 3 100\n1 3 500",
+      "expected_output": "500"
+    },
+    {
+      "input": "4 2 2\n1 2 10\n3 4 10",
+      "expected_output": "-1"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "title": "Strongly Connected Components (Kosaraju)",
+  "description": "Given a directed graph with N nodes and M edges, find the number of Strongly Connected Components (SCCs). A strongly connected component is a maximal set of nodes such that there is a path from each node to every other node in the set.\n\nInput format:\nFirst line: N M\nNext M lines: u v (directed edge from u to v)\n\nOutput: Single integer — number of SCCs.",
+  "test_cases": [
+    {
+      "input": "5 5\n1 2\n2 3\n3 1\n3 4\n4 5",
+      "expected_output": "3"
+    },
+    {
+      "input": "4 4\n1 2\n2 3\n3 4\n4 1",
+      "expected_output": "1"
+    },
+    {
+      "input": "6 6\n1 2\n2 3\n3 1\n4 5\n5 6\n6 4",
+      "expected_output": "2"
+    },
+    {
+      "input": "5 0",
+      "expected_output": "5"
+    }
+  ]
+}

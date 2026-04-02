@@ -1,0 +1,22 @@
+{
+  "title": "Bellman-Ford with Negative Cycle Detection",
+  "description": "Given a directed weighted graph with N nodes and M edges (weights can be negative), find the shortest path from node 1 to node N. If a negative cycle exists that is reachable from node 1, print NEGATIVE CYCLE. If node N is unreachable, print -1. Otherwise print the shortest distance.\n\nInput format:\nFirst line: N M\nNext M lines: u v w (directed edge from u to v with weight w, w can be negative)\n\nOutput: NEGATIVE CYCLE, -1, or the shortest distance as an integer.",
+  "test_cases": [
+    {
+      "input": "4 4\n1 2 1\n2 3 -1\n3 2 -1\n3 4 1",
+      "expected_output": "NEGATIVE CYCLE"
+    },
+    {
+      "input": "4 4\n1 2 1\n1 3 4\n2 3 -2\n3 4 1",
+      "expected_output": "0"
+    },
+    {
+      "input": "3 2\n1 2 5\n1 3 -3",
+      "expected_output": "-3"
+    },
+    {
+      "input": "4 2\n1 2 3\n3 4 1",
+      "expected_output": "-1"
+    }
+  ]
+}
